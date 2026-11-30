@@ -66,7 +66,7 @@ Sudah. Query setelah test gagal menemukan order 1289 di `dw.fact_sales`, karena 
 
 `dbt build` menjalankan model dan test sesuai urutan dependensi. Jika test dengan severity error gagal, model turunannya dilewati. Namun, test pada `fact_sales` tetap berjalan setelah tabel itu dibuat. Jadi, mengganti perintah menjadi `dbt build` saja belum mencegah order 1289 masuk ke `fact_sales`.
 
-Pencegahannya adalah menambahkan test relasi pada `stg_sales.customer_id` terhadap `stg_customers.customer_id`, lalu menjalankan `dbt build`. Jika test staging gagal, `fact_sales` tidak dibangun. Data mentah dan view staging tetap memuat baris tersebut. Alternatifnya, data dapat divalidasi sebelum dimuat atau dipisahkan ke tabel karantina. Solusi ini belum diterapkan di lab.
+Order tersebut dapat dicegah masuk ke `fact_sales` dengan test relasi pada `stg_sales.customer_id` terhadap `stg_customers.customer_id` yang dijalankan melalui `dbt build`. Jika test staging gagal, `fact_sales` tidak dibangun. Data mentah dan view staging tetap memuat baris tersebut. Alternatifnya, data dapat divalidasi sebelum dimuat atau dipisahkan ke tabel karantina. Solusi ini belum diterapkan di lab.
 
 ## Part E: Latihan
 
@@ -81,7 +81,7 @@ Pencegahannya adalah menambahkan test relasi pada `stg_sales.customer_id` terhad
 
 `make transform test` membangun 12 model dan menghasilkan 18 PASS, 1 WARN, dan 0 ERROR. Warning berasal dari order 1242, sama seperti Part B. Keenam task DAG berhasil. CSV hasil ekspor berisi 53 baris data.
 
-Part E diuji di codespace baru dengan data Januari sampai Juni 2024, tanpa file simulasi. Urutannya adalah make el, make transform test, lalu DAG. Test di DAG juga menghasilkan 18 PASS, 1 WARN, dan 0 ERROR.
+Pengujian Part E memakai data Januari sampai Juni 2024. Test melalui DAG juga menghasilkan 18 PASS, 1 WARN, dan 0 ERROR.
 
 ### Temuan
 
