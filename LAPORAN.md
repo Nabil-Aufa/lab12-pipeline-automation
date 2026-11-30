@@ -1,6 +1,6 @@
 # Laporan Lab 12: Data Pipeline Automation
 
-Lab ini mengotomatiskan pipeline retail dengan Python, DuckDB, dbt, dan Airflow di GitHub Codespaces. Versi utama: Airflow 3.4.0, dbt Core 1.12.7, dan dbt-duckdb 1.11.1.
+Repository: <https://github.com/Nabil-Aufa/lab12-pipeline-automation>
 
 ## Part B: Menjalankan pipeline manual
 
@@ -37,7 +37,7 @@ dbt membaca `{{ ref('stg_sales') }}` di `fact_sales.sql` sebagai dependensi. Dar
 
 ## Part C: Airflow
 
-DAG dijalankan melalui scheduler Airflow dan dipicu dengan Airflow CLI. Kelima task berhasil:
+DAG dijalankan melalui scheduler Airflow dan dipicu dengan Airflow CLI. Kelima task akhirnya berhasil:
 
 `check_source_files >> extract_load >> dbt_run >> dbt_test >> report`
 
@@ -45,6 +45,7 @@ DAG dijalankan melalui scheduler Airflow dan dipicu dengan Airflow CLI. Kelima t
 - XCom `extract_load` berisi `{"customers": 20, "products": 10, "sales": 244}`.
 - Jadwal DAG adalah `@daily`, yaitu setiap pukul 00.00 Asia/Jakarta.
 - Secara default, task diulang 1 kali dengan jeda 20 detik. `dbt_test` memakai `retries=0` karena menjalankan ulang test tidak memperbaiki data.
+- Pada run `partC`, percobaan pertama `extract_load` gagal karena file DuckDB sedang dikunci oleh run terjadwal yang berjalan bersamaan setelah DAG diaktifkan. Percobaan kedua berhasil melalui retry otomatis.
 - Urutan awal task: `loaded >> dbt_run >> dbt_test >> report()`.
 
 ## Part D: Simulasi
@@ -100,10 +101,10 @@ Hasil akhir Part E memakai data Januari sampai Juni 2024. File Juli dari simulas
 
 ## Lesson learned
 
-1. **Pembagian tugas memudahkan pelacakan error.** Python memuat data, dbt mengolah dan menguji data, sedangkan Airflow mengatur jalannya proses. Status tiap task menunjukkan lokasi kegagalan.
-2. **Menyimpan data mentah membantu audit.** Baris yang hilang dapat ditelusuri dari `raw` ke `fact_sales`.
-3. **`ref()` mengatur dependensi.** Urutan model tidak perlu ditulis manual.
-4. **Tingkat masalah perlu dibedakan.** Masalah yang sudah ditangani dapat menjadi warning, sedangkan relasi yang rusak perlu menghentikan pipeline.
-5. **Posisi test menentukan perlindungannya.** Test setelah tabel dibuat dapat menahan laporan, tetapi tidak mencegah data rusak masuk ke tabel itu.
-6. **Retry tidak cocok untuk semua kegagalan.** Retry berguna untuk gangguan sementara, bukan data yang salah.
-7. **Pola nama file mendukung otomatisasi.** `sales_*.csv` membuat file baru terbaca tanpa perubahan kode.
+1. Pembagian tugas memudahkan pelacakan error. Python memuat data, dbt mengolah dan menguji data, sedangkan Airflow mengatur jalannya proses. Status tiap task menunjukkan lokasi kegagalan.
+2. Menyimpan data mentah membantu audit. Baris yang hilang dapat ditelusuri dari `raw` ke `fact_sales`.
+3. `ref()` mengatur dependensi. Urutan model tidak perlu ditulis manual.
+4. Tingkat masalah perlu dibedakan. Masalah yang sudah ditangani dapat menjadi warning, sedangkan relasi yang rusak perlu menghentikan pipeline.
+5. Posisi test menentukan perlindungannya. Test setelah tabel dibuat dapat menahan laporan, tetapi tidak mencegah data rusak masuk ke tabel itu.
+6. Retry tidak cocok untuk semua kegagalan. Retry berguna untuk gangguan sementara seperti file DuckDB yang sedang dikunci, bukan untuk data yang salah.
+7. Pola nama file mendukung otomatisasi. `sales_*.csv` membuat file baru terbaca tanpa perubahan kode.
