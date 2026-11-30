@@ -81,7 +81,7 @@ Pencegahannya adalah menambahkan test relasi pada `stg_sales.customer_id` terhad
 
 `make transform test` membangun 12 model dan menghasilkan 18 PASS, 1 WARN, dan 0 ERROR. Warning berasal dari order 1242, sama seperti Part B. Keenam task DAG berhasil. CSV hasil ekspor berisi 53 baris data.
 
-Hasil akhir Part E memakai data Januari sampai Juni 2024. File Juli dari simulasi dihapus sebelum pengujian.
+Part E diuji di codespace baru dengan data Januari sampai Juni 2024, tanpa file simulasi. Urutannya adalah make el, make transform test, lalu DAG. Test di DAG juga menghasilkan 18 PASS, 1 WARN, dan 0 ERROR.
 
 ### Temuan
 
