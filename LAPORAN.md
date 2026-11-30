@@ -101,10 +101,10 @@ Pengujian Part E memakai data Januari sampai Juni 2024. Test melalui DAG juga me
 
 ## Lesson learned
 
-1. Pembagian tugas memudahkan pelacakan error. Python memuat data, dbt mengolah dan menguji data, sedangkan Airflow mengatur jalannya proses. Status tiap task menunjukkan lokasi kegagalan.
-2. Menyimpan data mentah membantu audit. Baris yang hilang dapat ditelusuri dari `raw` ke `fact_sales`.
-3. `ref()` mengatur dependensi. Urutan model tidak perlu ditulis manual.
-4. Tingkat masalah perlu dibedakan. Masalah yang sudah ditangani dapat menjadi warning, sedangkan relasi yang rusak perlu menghentikan pipeline.
-5. Posisi test menentukan perlindungannya. Test setelah tabel dibuat dapat menahan laporan, tetapi tidak mencegah data rusak masuk ke tabel itu.
-6. Retry tidak cocok untuk semua kegagalan. Retry berguna untuk gangguan sementara seperti file DuckDB yang sedang dikunci, bukan untuk data yang salah.
-7. Pola nama file mendukung otomatisasi. `sales_*.csv` membuat file baru terbaca tanpa perubahan kode.
+Lab ini menunjukkan bahwa pipeline lebih mudah dipahami ketika setiap bagian memiliki tugas yang jelas. Python memuat data, dbt mengolah dan menguji data, sedangkan Airflow mengatur jalannya proses. Di dalam dbt, `ref()` menentukan hubungan antarmodel sehingga urutannya tidak perlu ditulis manual. Karena data mentah tetap disimpan, perubahan dari 244 menjadi 241 baris juga dapat ditelusuri sampai ke penyebabnya.
+
+Saat pipeline dijalankan dengan Airflow, muncul kendala karena dua run mengakses file DuckDB secara bersamaan. Percobaan pertama `extract_load` gagal, tetapi retry otomatis berhasil. Kejadian ini menunjukkan bahwa retry berguna untuk gangguan sementara. Sebaliknya, data yang salah tidak akan menjadi benar hanya dengan menjalankan ulang test.
+
+Simulasi data baru kemudian memperlihatkan manfaat otomatisasi. Data Juli langsung terbaca melalui pola nama file `sales_*.csv` tanpa perubahan kode. Namun, kemudahan ini perlu disertai pemeriksaan kualitas karena file yang bermasalah juga dapat ikut terbaca. Tingkat pemeriksaannya pun perlu dibedakan. Tanggal tidak valid yang sudah ditangani cukup menjadi warning, sedangkan pelanggan yang tidak terdaftar harus menghentikan pipeline.
+
+Pelajaran terpenting muncul dari simulasi data rusak. Test berhasil mencegah laporan diterbitkan, tetapi order yang salah sudah masuk ke `fact_sales`. Artinya, keberadaan test saja belum cukup karena posisinya dalam pipeline juga menentukan perlindungannya. Secara keseluruhan, otomatisasi yang baik tidak hanya membuat proses berjalan sendiri, tetapi juga membantu menemukan penyebab masalah dan membatasi dampaknya.
